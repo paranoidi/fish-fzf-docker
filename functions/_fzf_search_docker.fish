@@ -21,11 +21,13 @@ function _fzf_search_docker --description "Pick a docker container and insert it
     set -l logs_preview "fish -c "(string escape -- $logs_preview_command)" -- "(string escape -- $functions_dir)" {1}"
     set -l env_preview "fish -c "(string escape -- $env_preview_command)" -- "(string escape -- $functions_dir)" {1}"
 
+    set -l ctrl_i_bind 'ctrl-i:become(sh -c \'printf "%s\n" {+1}\')'
+
     set -l result (
         begin
             printf 'ID\tNAMES\tIMAGE\tSTATUS\n'
             docker ps -a --format '{{.ID}}\t{{.Names}}\t{{.Image}}\t{{.Status}}'
-        end | \
+        end | __fish_fzf_docker_ps_format | \
         __fish_fzf_docker_fzf --multi \
             --height=60% \
             --reverse \
@@ -33,12 +35,13 @@ function _fzf_search_docker --description "Pick a docker container and insert it
             --header-lines=1 \
             --ansi \
             --delimiter=\t \
+            --with-nth=4 \
             --prompt="docker> " \
             --accept-nth=2 \
             --border-label=" Enter=name · Ctrl-I=id · Ctrl-S info · Ctrl-L logs · Ctrl-E env · Ctrl-P toggle preview " \
             --preview=$preview \
             --preview-window=right:60%:wrap \
-            --bind='ctrl-i:become(printf "%s\n" {+1})' \
+            --bind=$ctrl_i_bind \
             --bind="ctrl-e:change-preview($env_preview)+change-preview-window(right,60%,wrap,nofollow)" \
             --bind="ctrl-l:change-preview($logs_preview)+change-preview-window(right,60%,wrap,follow)" \
             --bind="ctrl-s:change-preview($preview)+change-preview-window(right,60%,wrap,nofollow)" \
